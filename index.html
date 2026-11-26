@@ -657,13 +657,13 @@
             <div class="form-group">
               <label>مفتاح Gemini API Key *</label>
               <div style="display:flex; gap:6px;">
-                <input type="password" id="geminiKeyInput" class="form-input" dir="ltr" style="flex:1;" placeholder="AIzaSy..." required />
+                <input type="password" id="geminiKeyInput" class="form-input" dir="ltr" autocapitalize="none" autocorrect="off" spellcheck="false" style="flex:1;" placeholder="AIzaSy..." required />
                 <button type="button" id="toggleGeminiKeyBtn" class="btn btn-outline" style="padding:8px 10px; min-height:40px;" title="إظهار / إخفاء">👁️</button>
               </div>
             </div>
             <div class="form-group">
               <label>النموذج (Model ID)</label>
-              <input type="text" id="geminiModelInput" list="geminiModelsList" class="form-input" dir="ltr" value="gemini-4-hydrogen" required />
+              <input type="text" id="geminiModelInput" list="geminiModelsList" class="form-input" dir="ltr" autocapitalize="none" autocorrect="off" spellcheck="false" value="gemini-4-hydrogen" required />
               <datalist id="geminiModelsList">
                 <option value="gemini-4-hydrogen">Gemini 4 Hydrogen</option>
                 <option value="gemini-4-neon">Gemini 4 Neon</option>
@@ -692,15 +692,15 @@
 
       <div class="panel" id="supabaseSyncPanel">
         <h2>☁️ المزامنة السحابية الفورية (Supabase)</h2>
-        <p class="panel-desc">اربط التطبيق بمشروعك المجاني على <strong>Supabase</strong> لمزامنة كلماتك وتصريفاتك وأمثلتك لحظياً بين أجهزتك.</p>
+        <p class="panel-desc">اربط التطبيق بمشروعك المجاني على <strong>Supabase</strong> لمزامنة كلماتك وتصريفاتك وأمثلتك لحظياً بين اللابتوب والهاتف (تأكد من تطابق رمز Sync ID بنفس الأحرف في الجهازين).</p>
         <form id="supabaseForm">
           <div class="form-grid">
-            <div class="form-group"><label>رابط المشروع (Project URL)</label><input type="url" id="sbUrlInput" class="form-input" dir="ltr" placeholder="https://xxxxxxxx.supabase.co" required /></div>
-            <div class="form-group"><label>مفتاح المشروع العام (Anon Key)</label><input type="text" id="sbKeyInput" class="form-input" dir="ltr" placeholder="eyJhbGciOi..." required /></div>
+            <div class="form-group"><label>رابط المشروع (Project URL)</label><input type="url" id="sbUrlInput" class="form-input" dir="ltr" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="https://xxxxxxxx.supabase.co" required /></div>
+            <div class="form-group"><label>مفتاح المشروع العام (Anon Key)</label><input type="text" id="sbKeyInput" class="form-input" dir="ltr" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="eyJhbGciOi..." required /></div>
             <div class="form-group">
               <label>رمز المزامنة الخاص بك (Sync ID)</label>
               <div style="display:flex; gap:6px;">
-                <input type="text" id="sbSyncIdInput" class="form-input" dir="ltr" style="flex:1;" placeholder="مثال: my-german-2026" required />
+                <input type="text" id="sbSyncIdInput" class="form-input" dir="ltr" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" style="flex:1;" placeholder="مثال: my-german-2026" required />
                 <button type="button" id="generateSyncIdBtn" class="btn btn-outline" style="padding:8px 10px; min-height:40px;" title="توليد رمز">🎲</button>
               </div>
             </div>
@@ -713,7 +713,7 @@
         </form>
         <div id="sbStatus" class="status-msg hidden"></div>
         <details class="sql-details">
-          <summary>🛠️ تعليمات تجهيز جدول Supabase (كود SQL للنسخ)</summary>
+          <summary>🛠️ تعليمات تجهيز جدول Supabase (كود SQL المحدّث للنسخ)</summary>
           <p class="panel-desc" style="margin-top:8px; margin-bottom:6px;">افتح <strong>SQL Editor</strong> في Supabase، الصق الكود ثم اضغط <strong>Run</strong>:</p>
           <div class="sql-code-box" id="sbSqlCode">create table if not exists public.vocab_sync (
   id text primary key,
@@ -723,15 +723,22 @@
   updated_by text
 );
 
+alter table public.vocab_sync replica identity full;
 alter table public.vocab_sync enable row level security;
 
+drop policy if exists "Allow sync access" on public.vocab_sync;
 create policy "Allow sync access"
 on public.vocab_sync
 for all
 using (true)
 with check (true);
 
-alter publication supabase_realtime add table public.vocab_sync;</div>
+do $$
+begin
+  alter publication supabase_realtime add table public.vocab_sync;
+exception
+  when duplicate_object then null;
+end $$;</div>
           <button type="button" id="copySqlBtn" class="btn btn-outline" style="margin-top:10px; min-height:36px; padding:6px 14px; font-size:0.84rem;">📋 نسخ كود SQL</button>
         </details>
       </div>
@@ -898,7 +905,7 @@ alter publication supabase_realtime add table public.vocab_sync;</div>
       <p style="color: var(--muted); font-size: 0.88rem; margin-bottom: 14px; line-height: 1.6;">
         أدخل مفتاح API من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--primary-dark); font-weight:700;">Google AI Studio</a> لمرة واحدة فقط لتوليد الأمثلة والتصريفات بدقة:
       </p>
-      <input type="password" id="quickGeminiKeyInput" class="form-input" dir="ltr" placeholder="AIzaSy..." style="width:100%; margin-bottom:14px;" />
+      <input type="password" id="quickGeminiKeyInput" class="form-input" dir="ltr" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="AIzaSy..." style="width:100%; margin-bottom:14px;" />
       <div style="display:flex; gap:10px;">
         <button type="button" id="cancelAiKeyModalBtn" class="btn btn-secondary" style="flex:1;">إلغاء</button>
         <button type="button" id="saveQuickAiKeyBtn" class="btn btn-primary" style="flex:1;">حفظ والمتابعة</button>
@@ -1132,7 +1139,7 @@ alter publication supabase_realtime add table public.vocab_sync;</div>
       return Boolean(IRREGULAR_VERBS[clean]) || /^[a-zäöüß]+(en|ern|eln)$/.test(clean);
     }
 
-    // 3B. Gemini AI Engine (Fast Mode + Batch)
+    // 3B. Gemini AI Engine (Gemini 4 Hydrogen + Thinking-Parts Support)
     const exampleIndexById = new Map();
     function getExamplesForItem(item) {
       if (!item || !item.word) return [];
@@ -1195,42 +1202,74 @@ alter publication supabase_realtime add table public.vocab_sync;</div>
 
     const geminiModelCaps = new Map();
     async function callGeminiJson(prompt, schema = null, temperature = 0.5, opts = {}) {
-      const model = geminiConfig.model || "gemini-4-hydrogen";
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(geminiConfig.apiKey)}`;
-      const caps = geminiModelCaps.get(model) || { schema: true, thinkingZero: true };
+      const model = (geminiConfig.model || "gemini-4-hydrogen").trim();
+      const apiKey = (geminiConfig.apiKey || "").trim();
+      if (!apiKey) throw new Error("مفتاح Gemini API Key غير موجود.");
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const caps = geminiModelCaps.get(model) || { schema: true, thinkingLevel: true, responseMime: true };
 
-      const makeRequest = async (useSchema, useThinkingZero) => {
-        const generationConfig = { temperature, responseMimeType: "application/json" };
-        if (opts.maxOutputTokens) generationConfig.maxOutputTokens = opts.maxOutputTokens;
-        if (useSchema && schema) generationConfig.responseSchema = schema;
-        if (useThinkingZero && opts.fast) generationConfig.thinkingConfig = { thinkingBudget: 0 };
+      const makeRequest = async (useSchema, useThinkingLow, useResponseMime) => {
+        const generationConfig = { temperature };
+        if (useResponseMime) generationConfig.responseMimeType = "application/json";
+        generationConfig.maxOutputTokens = opts.maxOutputTokens || 2048;
+        if (useSchema && schema && useResponseMime) generationConfig.responseSchema = schema;
+        if (useThinkingLow && opts.fast) generationConfig.thinkingConfig = { thinkingLevel: "LOW" };
         const res = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig })
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) { const err = new Error((data?.error?.message) || `HTTP ${res.status}`); err.status = res.status; throw err; }
+        if (!res.ok) {
+          const err = new Error((data?.error?.message) || `HTTP ${res.status}`);
+          err.status = res.status;
+          throw err;
+        }
         return data;
       };
 
       let useSchema = Boolean(schema) && caps.schema;
-      let useThinkZero = Boolean(opts.fast) && caps.thinkingZero;
+      let useThinkLow = Boolean(opts.fast) && caps.thinkingLevel;
+      let useResponseMime = caps.responseMime;
       let data;
-      try {
-        data = await makeRequest(useSchema, useThinkZero);
-      } catch (err) {
-        if (err.status === 400 && (useSchema || useThinkZero)) {
-          const msg = (err.message || "").toLowerCase();
-          if (msg.includes("thinking") && useThinkZero) { caps.thinkingZero = false; useThinkZero = false; }
-          else { caps.schema = false; caps.thinkingZero = false; useSchema = false; useThinkZero = false; }
-          geminiModelCaps.set(model, caps);
-          data = await makeRequest(useSchema, useThinkZero);
-        } else {
+
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          data = await makeRequest(useSchema, useThinkLow, useResponseMime);
+          break;
+        } catch (err) {
+          if (err.status === 400 && (useSchema || useThinkLow || useResponseMime)) {
+            const msg = (err.message || "").toLowerCase();
+            if ((msg.includes("think") || msg.includes("level")) && useThinkLow) {
+              caps.thinkingLevel = false; useThinkLow = false;
+            } else if ((msg.includes("schema") || msg.includes("responseschema")) && useSchema) {
+              caps.schema = false; useSchema = false;
+            } else if ((msg.includes("mime") || msg.includes("json")) && useResponseMime) {
+              caps.responseMime = false; caps.schema = false; useResponseMime = false; useSchema = false;
+            } else {
+              caps.thinkingLevel = false; caps.schema = false; useThinkLow = false; useSchema = false;
+            }
+            geminiModelCaps.set(model, caps);
+            continue;
+          }
           throw err;
         }
       }
-      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+
+      if (data?.promptFeedback?.blockReason) {
+        throw new Error(`تم حظر الطلب من النموذج (${data.promptFeedback.blockReason})`);
+      }
+      const candidate = data?.candidates?.[0];
+      const parts = candidate?.content?.parts || [];
+      const answerParts = parts.filter(p => !p.thought && typeof p.text === "string");
+      const textParts = answerParts.length > 0 ? answerParts : parts.filter(p => typeof p.text === "string");
+      const rawText = textParts.map(p => p.text).join("\n").trim();
+
+      if (!rawText) {
+        const reason = candidate?.finishReason ? ` (${candidate.finishReason})` : "";
+        throw new Error(`لم يرجع النموذج نصاً${reason}.`);
+      }
+
       const cleaned = rawText.replace(/```json\s*/gi, "").replace(/```\s*/g, "").trim();
       try { return JSON.parse(cleaned); }
       catch (_) {
@@ -1242,10 +1281,10 @@ alter publication supabase_realtime add table public.vocab_sync;</div>
 
     async function callGeminiGenerateExample(item) {
       const fullDe = getFullGerman(item), existing = getExamplesForItem(item);
-      const avoid = existing.length > 0 ? `\nتجنب تكرار: ${existing.map(x => x.de).join(" | ")}` : "";
+      const avoid = existing.length > 0 ? `\nتجنب تكرار هذه الجمل: ${existing.map(x => x.de).join(" | ")}` : "";
       const lvl = geminiConfig.level === "A1-A2" ? "A1-A2" : geminiConfig.level === "B1-B2" ? "B1-B2" : "مناسب";
-      const prompt = `اكتب مثالاً ألمانياً طبيعياً وصحيحاً بمستوى ${lvl} وترجمته العربية لكلمة "${fullDe}" (${item.arabic || item.english || ""}).${avoid}\nJSON: {"de":"","ar":""}`;
-      const parsed = await callGeminiJson(prompt, { type:"OBJECT", properties:{ de:{type:"STRING"}, ar:{type:"STRING"} }, required:["de","ar"] }, 0.75, { fast: true, maxOutputTokens: 160 });
+      const prompt = `اكتب جملة مثال ألمانية طبيعية وصحيحة بمستوى ${lvl} وترجمتها العربية لكلمة "${fullDe}" (${item.arabic || item.english || ""}).${avoid}\nأرجع كائن JSON فقط بهذا الشكل: {"de":"الجملة بالألمانية","ar":"الترجمة بالعربية"}`;
+      const parsed = await callGeminiJson(prompt, { type:"OBJECT", properties:{ de:{type:"STRING"}, ar:{type:"STRING"} }, required:["de","ar"] }, 0.75, { fast: true, maxOutputTokens: 2048 });
       const de = String(parsed.de || "").trim(), ar = String(parsed.ar || "").trim();
       if (!de || !ar) throw new Error("المثال الناتج غير مكتمل.");
       return { de, ar };
@@ -1259,7 +1298,7 @@ alter publication supabase_realtime add table public.vocab_sync;</div>
         type: "OBJECT",
         properties: { items: { type: "ARRAY", items: { type: "OBJECT", properties: { i:{type:"INTEGER"}, de:{type:"STRING"}, ar:{type:"STRING"} }, required:["i","de","ar"] } } },
         required: ["items"]
-      }, 0.65, { fast: true, maxOutputTokens: 1200 });
+      }, 0.65, { fast: true, maxOutputTokens: 8192 });
       return Array.isArray(parsed) ? parsed : (Array.isArray(parsed.items) ? parsed.items : []);
     }
 
@@ -1290,7 +1329,7 @@ alter publication supabase_realtime add table public.vocab_sync;</div>
           type:"OBJECT",
           properties:{ infinitive:{type:"STRING"}, aux:{type:"STRING"}, partizip:{type:"STRING"}, isReflexive:{type:"BOOLEAN"}, present:{type:"ARRAY",items:{type:"STRING"}}, past:{type:"ARRAY",items:{type:"STRING"}}, perfekt:{type:"ARRAY",items:{type:"STRING"}}, futur:{type:"ARRAY",items:{type:"STRING"}}, imperativ:{type:"ARRAY",items:{type:"STRING"}} },
           required:["infinitive","aux","partizip","present","past","perfekt","futur"]
-        }, 0.2);
+        }, 0.2, { maxOutputTokens: 4096 });
 
         const map6 = (arr) => PRONOUNS_6.map((pro, i) => ({ pro, form: String((Array.isArray(arr) && arr[i]) || "—").trim() }));
         const impArr = Array.isArray(parsed.imperativ) ? parsed.imperativ.map((f, i) => ({ pro: PRONOUNS_IMP[i] || "", form: String(f || "").trim() })).filter(x => x.pro && x.form && x.form !== "—") : [];
@@ -1312,7 +1351,7 @@ alter publication supabase_realtime add table public.vocab_sync;</div>
             declension:{ type:"ARRAY", items:{ type:"OBJECT", properties:{ caseName:{type:"STRING"}, mask:{type:"STRING"}, fem:{type:"STRING"}, neut:{type:"STRING"}, plural:{type:"STRING"} }, required:["caseName","mask","fem","neut","plural"] } }
           },
           required:["positiv","komparativ","superlativ","declension"]
-        }, 0.2);
+        }, 0.2, { maxOutputTokens: 4096 });
 
         const customAdjective = {
           source: "ai", positiv: String(parsed.positiv || item.word).trim(), komparativ: String(parsed.komparativ || "").trim(), superlativ: String(parsed.superlativ || "").trim(),
@@ -1328,7 +1367,7 @@ alter publication supabase_realtime add table public.vocab_sync;</div>
           type:"OBJECT",
           properties:{ plural:{type:"STRING"}, cases:{ type:"ARRAY", items:{ type:"OBJECT", properties:{ name:{type:"STRING"}, def:{type:"STRING"}, indef:{type:"STRING"} }, required:["name","def","indef"] } } },
           required:["plural","cases"]
-        }, 0.2);
+        }, 0.2, { maxOutputTokens: 4096 });
         const customNoun = {
           source: "ai", plural: String(parsed.plural || "—").trim(),
           cases: Array.isArray(parsed.cases) ? parsed.cases.map(c => ({ name:String(c.name||""), def:String(c.def||""), indef:String(c.indef||"") })) : []
@@ -1574,7 +1613,7 @@ alter publication supabase_realtime add table public.vocab_sync;</div>
           } else { conjActionBtn.disabled = false; conjActionBtn.textContent = origText; }
         } catch (err) {
           conjActionBtn.disabled = false; conjActionBtn.textContent = origText;
-          showTempGlobalNotice(`⚠️ تعذر التصريف: ${err.message}`);
+          showTempGlobalNotice(`⚠️ تعذر التصريف: ${err.message}`, 6000);
         }
         return;
       }
@@ -1717,90 +1756,255 @@ alter publication supabase_realtime add table public.vocab_sync;</div>
       updateUndoButton(); applyFilters(true); showTempGlobalNotice(`✓ تم التراجع عن "${prev.label}" بنجاح!`);
     });
     let noticeTimer = null;
-    function showTempGlobalNotice(msg) { globalNotice.textContent = msg; globalNotice.classList.remove("hidden"); clearTimeout(noticeTimer); noticeTimer = setTimeout(() => globalNotice.classList.add("hidden"), 3200); }
+    function showTempGlobalNotice(msg, duration = 3400) {
+      globalNotice.textContent = msg; globalNotice.classList.remove("hidden");
+      clearTimeout(noticeTimer); noticeTimer = setTimeout(() => globalNotice.classList.add("hidden"), duration);
+    }
 
-    // 5. Supabase Realtime Sync
+    // 5. Supabase Dual-Channel Realtime Sync (postgres_changes + Broadcast + Mobile Reconnect)
     const syncStatusPill = document.getElementById("syncStatusPill"), supabaseForm = document.getElementById("supabaseForm");
     const sbUrlInput = document.getElementById("sbUrlInput"), sbKeyInput = document.getElementById("sbKeyInput"), sbSyncIdInput = document.getElementById("sbSyncIdInput");
     const generateSyncIdBtn = document.getElementById("generateSyncIdBtn"), connectSbBtn = document.getElementById("connectSbBtn"), syncNowBtn = document.getElementById("syncNowBtn"), disconnectSbBtn = document.getElementById("disconnectSbBtn"), sbStatus = document.getElementById("sbStatus");
     const copySqlBtn = document.getElementById("copySqlBtn"), sbSqlCode = document.getElementById("sbSqlCode");
     let DEVICE_ID = localStorage.getItem("de_device_id"); if (!DEVICE_ID) { DEVICE_ID = `dev_${generateUid()}`; safeSetStorage("de_device_id", DEVICE_ID); }
     let sbConfig = null; try { sbConfig = JSON.parse(localStorage.getItem("de_supabase_config") || "null"); } catch (_) { sbConfig = null; }
-    let sbClient = null, sbChannel = null, cloudPushTimer = null, hasPendingCloudPush = false;
+    let sbClient = null, sbChannel = null, sbChannelSubscribed = false, cloudPushTimer = null, syncInFlight = false;
+    let hasPendingCloudPush = localStorage.getItem("de_pending_cloud_push") === "1";
     let localLastSyncAt = Number(localStorage.getItem("de_last_sync_at") || "0");
+    let knownRemoteUpdatedAt = localLastSyncAt;
+
+    function setPendingCloudPush(flag) {
+      hasPendingCloudPush = Boolean(flag);
+      safeSetStorage("de_pending_cloud_push", hasPendingCloudPush ? "1" : "0");
+    }
     function updateSyncPill(state, text) { syncStatusPill.className = "sync-pill" + (state ? ` ${state}` : ""); syncStatusPill.textContent = text; }
     function updateSyncButtonsUI(isConnected) { syncNowBtn.classList.toggle("hidden", !isConnected); disconnectSbBtn.classList.toggle("hidden", !isConnected); connectSbBtn.textContent = isConnected ? "💾 تحديث بيانات الربط" : "🔗 حفظ وربط المزامنة الفورية"; }
     function populateSupabaseInputs() { if (!sbConfig) return; sbUrlInput.value = sbConfig.url||""; sbKeyInput.value = sbConfig.key||""; sbSyncIdInput.value = sbConfig.syncId||""; }
-    function setLocalLastSyncAt(ts) { localLastSyncAt = Number(ts)||0; safeSetStorage("de_last_sync_at", String(localLastSyncAt)); }
-    function applyRemotePayload(remoteRow, notifyUser = true) {
-      if (!remoteRow) return;
-      if (remoteRow.updated_by === DEVICE_ID) { if (remoteRow.updated_at > localLastSyncAt) setLocalLastSyncAt(remoteRow.updated_at); return; }
-      if (Number(remoteRow.updated_at) <= localLastSyncAt) return;
-      vocabularyData = normalizeVocabularyList(Array.isArray(remoteRow.vocabulary) ? remoteRow.vocabulary : []);
-      masteredIds = new Set(Array.isArray(remoteRow.mastered) ? remoteRow.mastered.map(String) : []);
-      setLocalLastSyncAt(remoteRow.updated_at); saveVocabulary(true); saveMastered(true); applyFilters(false); updateSyncPill("connected", "☁️ متزامن فوري");
-      if (notifyUser) showTempGlobalNotice(`☁️ تمت مزامنة ${vocabularyData.length} كلمة من جهاز آخر`);
+    function setLocalLastSyncAt(ts) {
+      localLastSyncAt = Number(ts) || 0;
+      if (localLastSyncAt > knownRemoteUpdatedAt) knownRemoteUpdatedAt = localLastSyncAt;
+      safeSetStorage("de_last_sync_at", String(localLastSyncAt));
     }
-    async function pushToSupabase(force = false) {
-      if (!sbClient || !sbConfig || !sbConfig.syncId) return false;
-      if (!navigator.onLine) { hasPendingCloudPush = true; updateSyncPill("error", "☁️ بانتظار الإنترنت"); return false; }
-      updateSyncPill("syncing", "⏳ جاري المزامنة..."); const nowTs = Date.now();
-      try {
-        const { error } = await sbClient.from("vocab_sync").upsert({ id:sbConfig.syncId, vocabulary:getCleanVocabularyForExport(), mastered:[...masteredIds], updated_at:nowTs, updated_by:DEVICE_ID }, { onConflict:"id" });
-        if (error) throw error;
-        hasPendingCloudPush = false; setLocalLastSyncAt(nowTs); updateSyncPill("connected", "☁️ متزامن فوري"); return true;
-      } catch (err) {
-        hasPendingCloudPush = true; updateSyncPill("error", "⚠️ تعذرت المزامنة");
-        if (force) showStatus(sbStatus, `خطأ Supabase: ${err.message || "تحقق من الإعدادات."}`, "error");
+
+    function applyRemotePayload(remoteRow, notifyUser = true) {
+      if (!remoteRow || !Array.isArray(remoteRow.vocabulary)) return false;
+      const remoteTs = Number(remoteRow.updated_at || 0);
+      if (remoteTs > knownRemoteUpdatedAt) knownRemoteUpdatedAt = remoteTs;
+      if (remoteRow.updated_by === DEVICE_ID) {
+        if (remoteTs > localLastSyncAt) setLocalLastSyncAt(remoteTs);
         return false;
       }
+      if (remoteTs <= localLastSyncAt) return false;
+      vocabularyData = normalizeVocabularyList(remoteRow.vocabulary);
+      masteredIds = new Set(Array.isArray(remoteRow.mastered) ? remoteRow.mastered.map(String) : []);
+      setLocalLastSyncAt(remoteTs);
+      setPendingCloudPush(false);
+      saveVocabulary(true); saveMastered(true); applyFilters(false);
+      updateSyncPill("connected", "☁️ متزامن فوري");
+      if (notifyUser) showTempGlobalNotice(`☁️ تمت مزامنة ${vocabularyData.length} كلمة من جهاز آخر`);
+      return true;
     }
-    function scheduleCloudPush() { if (!sbClient || !sbConfig) return; hasPendingCloudPush = true; clearTimeout(cloudPushTimer); cloudPushTimer = setTimeout(() => pushToSupabase(false), 450); }
+
+    function mergeLocalAndRemote(remoteRow) {
+      const merged = [...normalizeVocabularyList(Array.isArray(remoteRow.vocabulary) ? remoteRow.vocabulary : [])];
+      const existingByKey = new Map();
+      const existingIds = new Set();
+      merged.forEach((v, idx) => {
+        existingIds.add(String(v.id));
+        existingByKey.set(`${v.article} ${v.word}`.trim().toLowerCase(), idx);
+      });
+      vocabularyData.forEach(localItem => {
+        const key = `${localItem.article} ${localItem.word}`.trim().toLowerCase();
+        if (existingByKey.has(key)) {
+          const rIdx = existingByKey.get(key);
+          const remoteItem = merged[rIdx];
+          const combinedExamples = [...(remoteItem.aiExamples || [])];
+          (localItem.aiExamples || []).forEach(ex => {
+            if (!combinedExamples.some(re => re.de.toLowerCase() === ex.de.toLowerCase())) combinedExamples.push(ex);
+          });
+          merged[rIdx] = prepareItem({
+            ...remoteItem,
+            exampleDe: remoteItem.exampleDe || localItem.exampleDe,
+            exampleAr: remoteItem.exampleAr || localItem.exampleAr,
+            aiExamples: combinedExamples,
+            favorite: remoteItem.favorite || localItem.favorite,
+            customConjugation: localItem.customConjugation || remoteItem.customConjugation,
+            customAdjective: localItem.customAdjective || remoteItem.customAdjective,
+            customNoun: localItem.customNoun || remoteItem.customNoun
+          });
+        } else {
+          const uid = existingIds.has(String(localItem.id)) ? generateUid() : String(localItem.id);
+          existingIds.add(uid);
+          existingByKey.set(key, merged.length);
+          merged.push(prepareItem({ ...localItem, id: uid }));
+        }
+      });
+      (Array.isArray(remoteRow.mastered) ? remoteRow.mastered.map(String) : []).forEach(id => masteredIds.add(id));
+      vocabularyData = merged; saveVocabulary(true); saveMastered(true); applyFilters(false);
+    }
+
     async function pullFromSupabase(silent = true) {
       if (!sbClient || !sbConfig || !sbConfig.syncId) return null;
       if (!navigator.onLine) { updateSyncPill("error", "☁️ غير متصل"); return null; }
       if (!silent) updateSyncPill("syncing", "⏳ جاري التحقق...");
       const { data, error } = await sbClient.from("vocab_sync").select("*").eq("id", sbConfig.syncId).maybeSingle();
-      if (error) throw error; return data;
+      if (error) throw error;
+      if (data && Number(data.updated_at || 0) > knownRemoteUpdatedAt) knownRemoteUpdatedAt = Number(data.updated_at || 0);
+      return data;
     }
-    function startRealtimeSubscription() {
+
+    async function syncPullIfNewer(notifyUser = true) {
+      if (!sbClient || !sbConfig || !sbConfig.syncId || !navigator.onLine || syncInFlight) return;
+      syncInFlight = true;
+      try {
+        const { data: meta, error } = await sbClient.from("vocab_sync").select("updated_at, updated_by").eq("id", sbConfig.syncId).maybeSingle();
+        if (error || !meta) return;
+        const remoteTs = Number(meta.updated_at || 0);
+        if (remoteTs > knownRemoteUpdatedAt) knownRemoteUpdatedAt = remoteTs;
+        if (meta.updated_by !== DEVICE_ID && remoteTs > localLastSyncAt) {
+          const fullRow = await pullFromSupabase(true);
+          if (fullRow) {
+            if (hasPendingCloudPush) {
+              mergeLocalAndRemote(fullRow);
+              setLocalLastSyncAt(remoteTs);
+              syncInFlight = false;
+              await pushToSupabase(false, true);
+              return;
+            }
+            applyRemotePayload(fullRow, notifyUser);
+          }
+        }
+      } catch (_) {
+      } finally {
+        syncInFlight = false;
+      }
+    }
+
+    async function pushToSupabase(force = false, skipConflictCheck = false) {
+      if (!sbClient || !sbConfig || !sbConfig.syncId) return false;
+      if (!navigator.onLine) { setPendingCloudPush(true); updateSyncPill("error", "☁️ بانتظار الإنترنت"); return false; }
+      if (syncInFlight && !force) return false;
+      syncInFlight = true;
+      updateSyncPill("syncing", "⏳ جاري المزامنة...");
+      try {
+        if (!skipConflictCheck) {
+          const remoteRow = await pullFromSupabase(true);
+          if (remoteRow) {
+            const remoteTs = Number(remoteRow.updated_at || 0);
+            if (remoteTs > knownRemoteUpdatedAt) knownRemoteUpdatedAt = remoteTs;
+            if (remoteRow.updated_by !== DEVICE_ID && remoteTs > localLastSyncAt) {
+              mergeLocalAndRemote(remoteRow);
+            }
+          }
+        }
+        const nowTs = Math.max(Date.now(), knownRemoteUpdatedAt + 1);
+        const { error } = await sbClient.from("vocab_sync").upsert(
+          { id: sbConfig.syncId, vocabulary: getCleanVocabularyForExport(), mastered: [...masteredIds], updated_at: nowTs, updated_by: DEVICE_ID },
+          { onConflict: "id" }
+        );
+        if (error) throw error;
+        setPendingCloudPush(false);
+        setLocalLastSyncAt(nowTs);
+        updateSyncPill("connected", "☁️ متزامن فوري");
+        if (sbChannel && sbChannelSubscribed) {
+          sbChannel.send({ type: "broadcast", event: "sync_ping", payload: { updated_at: nowTs, updated_by: DEVICE_ID } }).catch(() => {});
+        }
+        return true;
+      } catch (err) {
+        setPendingCloudPush(true);
+        updateSyncPill("error", "⚠️ تعذرت المزامنة");
+        if (force) showStatus(sbStatus, `خطأ Supabase: ${err.message || "تحقق من الإعدادات."}`, "error");
+        return false;
+      } finally {
+        syncInFlight = false;
+      }
+    }
+
+    function scheduleCloudPush() {
+      if (!sbClient || !sbConfig) return;
+      setPendingCloudPush(true);
+      clearTimeout(cloudPushTimer);
+      cloudPushTimer = setTimeout(() => pushToSupabase(false), 350);
+    }
+
+    function startRealtimeSubscription(forceRecreate = false) {
       if (!sbClient || !sbConfig || !sbConfig.syncId) return;
-      if (sbChannel) { sbClient.removeChannel(sbChannel); sbChannel = null; }
-      sbChannel = sbClient.channel(`vocab-sync-${sbConfig.syncId}`).on("postgres_changes", { event:"*", schema:"public", table:"vocab_sync", filter:`id=eq.${sbConfig.syncId}` }, (p) => { if (p && p.new) applyRemotePayload(p.new, true); })
-        .subscribe((status) => { if (status==="SUBSCRIBED") updateSyncPill("connected","☁️ متزامن فوري"); else if (status==="CHANNEL_ERROR"||status==="TIMED_OUT") updateSyncPill("error","⚠️ انقطع البث الفوري"); });
+      if (sbChannel && !forceRecreate && sbChannelSubscribed && sbChannel.state === "joined") return;
+      if (sbChannel) {
+        try { sbClient.removeChannel(sbChannel); } catch (_) {}
+        sbChannel = null;
+        sbChannelSubscribed = false;
+      }
+      sbChannel = sbClient
+        .channel(`vocab-sync-${sbConfig.syncId}`, { config: { broadcast: { self: false } } })
+        .on("postgres_changes", { event: "*", schema: "public", table: "vocab_sync", filter: `id=eq.${sbConfig.syncId}` }, (p) => {
+          if (!p || !p.new) return;
+          if (Array.isArray(p.new.vocabulary)) {
+            applyRemotePayload(p.new, true);
+          } else if (p.new.updated_by !== DEVICE_ID && Number(p.new.updated_at || 0) > localLastSyncAt) {
+            syncPullIfNewer(true);
+          }
+        })
+        .on("broadcast", { event: "sync_ping" }, (msg) => {
+          const payload = msg?.payload || {};
+          if (payload.updated_by !== DEVICE_ID) syncPullIfNewer(true);
+        })
+        .subscribe((status) => {
+          sbChannelSubscribed = status === "SUBSCRIBED";
+          if (status === "SUBSCRIBED") {
+            updateSyncPill("connected", "☁️ متزامن فوري");
+          } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+            updateSyncPill("error", "⚠️ إعادة ربط المزامنة...");
+          }
+        });
     }
-    function mergeLocalAndRemote(remoteRow) {
-      const merged = [...normalizeVocabularyList(Array.isArray(remoteRow.vocabulary)?remoteRow.vocabulary:[])];
-      const existingKeys = new Set(merged.map(v => `${v.article} ${v.word}`.trim().toLowerCase())), existingIds = new Set(merged.map(v => String(v.id)));
-      vocabularyData.forEach(localItem => {
-        const key = `${localItem.article} ${localItem.word}`.trim().toLowerCase();
-        if (!existingKeys.has(key)) { const uid = existingIds.has(String(localItem.id)) ? generateUid() : String(localItem.id); existingIds.add(uid); existingKeys.add(key); merged.push(prepareItem({ ...localItem, id: uid })); }
-      });
-      (Array.isArray(remoteRow.mastered)?remoteRow.mastered.map(String):[]).forEach(id => masteredIds.add(id));
-      vocabularyData = merged; saveVocabulary(true); saveMastered(true); applyFilters(true);
-    }
+
     async function connectSupabase(config, isManualAction = false) {
-      if (!window.supabase || typeof window.supabase.createClient !== "function") { if (isManualAction) showStatus(sbStatus, "تعذر تحميل مكتبة Supabase.", "error"); updateSyncPill("error", "⚠️ لا يوجد إنترنت"); return; }
+      if (!window.supabase || typeof window.supabase.createClient !== "function") {
+        if (isManualAction) showStatus(sbStatus, "تعذر تحميل مكتبة Supabase.", "error");
+        updateSyncPill("error", "⚠️ لا يوجد إنترنت"); return;
+      }
       sbConfig = { url: config.url.trim().replace(/\/+$/, ""), key: config.key.trim(), syncId: config.syncId.trim() };
       try {
-        updateSyncPill("syncing", "⏳ جاري الاتصال..."); sbClient = window.supabase.createClient(sbConfig.url, sbConfig.key);
-        const remoteRow = await pullFromSupabase(true); safeSetStorage("de_supabase_config", JSON.stringify(sbConfig)); updateSyncButtonsUI(true);
-        if (!remoteRow) { const ok = await pushToSupabase(true); if (ok) { startRealtimeSubscription(); if (isManualAction) showStatus(sbStatus, `✓ تم إنشاء قناة (${sbConfig.syncId}) ورفع ${vocabularyData.length} كلمة!`, "success"); } return; }
+        updateSyncPill("syncing", "⏳ جاري الاتصال...");
+        sbClient = window.supabase.createClient(sbConfig.url, sbConfig.key, { realtime: { params: { eventsPerSecond: 10 } } });
+        const remoteRow = await pullFromSupabase(true);
+        safeSetStorage("de_supabase_config", JSON.stringify(sbConfig));
+        updateSyncButtonsUI(true);
+        if (!remoteRow) {
+          const ok = await pushToSupabase(true, true);
+          if (ok) {
+            startRealtimeSubscription(true);
+            if (isManualAction) showStatus(sbStatus, `✓ تم إنشاء قناة (${sbConfig.syncId}) ورفع ${vocabularyData.length} كلمة!`, "success");
+          }
+          return;
+        }
+        const remoteTs = Number(remoteRow.updated_at || 0);
+        if (remoteTs > knownRemoteUpdatedAt) knownRemoteUpdatedAt = remoteTs;
         const isFreshDevice = localStorage.getItem("de_vocab_list") === null || (localLastSyncAt === 0 && !isManualAction);
         if (isManualAction && localLastSyncAt === 0 && vocabularyData.length > 0 && Array.isArray(remoteRow.vocabulary) && remoteRow.vocabulary.length > 0) {
           openConfirmModal({
             title: "تم العثور على بيانات في السحابة", message: `السحابة تحتوي ${remoteRow.vocabulary.length} كلمة، وجهازك يحتوي ${vocabularyData.length} كلمة. ماذا تفضل؟`,
             okText: "دمج السحابة + جهازي", okClass: "btn-success", altText: "سحب من السحابة فقط",
-            onOk: async () => { pushUndo("دمج المزامنة"); mergeLocalAndRemote(remoteRow); await pushToSupabase(true); startRealtimeSubscription(); showStatus(sbStatus, `✓ تم الدمج والمزامنة (${vocabularyData.length} كلمة)!`, "success"); },
-            onAlt: () => { pushUndo("سحب من السحابة"); setLocalLastSyncAt(0); applyRemotePayload({ ...remoteRow, updated_by: "cloud_init" }, false); startRealtimeSubscription(); showStatus(sbStatus, `✓ تم سحب ${vocabularyData.length} كلمة!`, "success"); }
+            onOk: async () => { pushUndo("دمج المزامنة"); mergeLocalAndRemote(remoteRow); await pushToSupabase(true, true); startRealtimeSubscription(true); showStatus(sbStatus, `✓ تم الدمج والمزامنة (${vocabularyData.length} كلمة)!`, "success"); },
+            onAlt: () => { pushUndo("سحب من السحابة"); setLocalLastSyncAt(0); applyRemotePayload({ ...remoteRow, updated_by: "cloud_init" }, false); startRealtimeSubscription(true); showStatus(sbStatus, `✓ تم سحب ${vocabularyData.length} كلمة!`, "success"); }
           }); return;
         }
-        if (isFreshDevice || Number(remoteRow.updated_at) > localLastSyncAt) applyRemotePayload({ ...remoteRow, updated_by: "cloud_pull" }, !isManualAction);
-        else if (hasPendingCloudPush) await pushToSupabase(false);
-        startRealtimeSubscription(); updateSyncPill("connected", "☁️ متزامن فوري");
+        if (hasPendingCloudPush) {
+          if (remoteTs > localLastSyncAt && remoteRow.updated_by !== DEVICE_ID) mergeLocalAndRemote(remoteRow);
+          await pushToSupabase(false, true);
+        } else if (isFreshDevice || remoteTs > localLastSyncAt) {
+          applyRemotePayload({ ...remoteRow, updated_by: "cloud_pull" }, !isManualAction);
+        }
+        startRealtimeSubscription(true);
+        updateSyncPill("connected", "☁️ متزامن فوري");
         if (isManualAction) showStatus(sbStatus, `✓ تم الربط بالمزامنة الفورية للرمز (${sbConfig.syncId})!`, "success");
-      } catch (err) { updateSyncPill("error", "⚠️ خطأ بالاتصال"); if (isManualAction) showStatus(sbStatus, `فشل الاتصال بـ Supabase: ${err.message}`, "error"); }
+      } catch (err) {
+        updateSyncPill("error", "⚠️ خطأ بالاتصال");
+        if (isManualAction) showStatus(sbStatus, `فشل الاتصال بـ Supabase: ${err.message}`, "error");
+      }
     }
+
     syncStatusPill.addEventListener("click", () => { switchTab("add"); document.getElementById("supabaseSyncPanel").scrollIntoView({ behavior: "smooth", block: "start" }); });
     generateSyncIdBtn.addEventListener("click", () => { sbSyncIdInput.value = `de-sync-${Math.random().toString(36).slice(2, 8)}`; });
     copySqlBtn.addEventListener("click", async () => { try { await navigator.clipboard.writeText(sbSqlCode.textContent); showTempGlobalNotice("✓ تم نسخ كود SQL بنجاح!"); } catch (_) { showTempGlobalNotice("حدد الكود وانسخه يدوياً."); } });
@@ -1813,28 +2017,43 @@ alter publication supabase_realtime add table public.vocab_sync;</div>
       if (!sbClient || !sbConfig) return; syncNowBtn.disabled = true;
       try {
         showStatus(sbStatus, "جاري المزامنة...", "info");
-        if (hasPendingCloudPush) await pushToSupabase(true);
-        else { const r = await pullFromSupabase(false); if (r && Number(r.updated_at) > localLastSyncAt) applyRemotePayload({ ...r, updated_by: "manual_pull" }, true); else await pushToSupabase(true); }
-        showStatus(sbStatus, `✓ تم التحديث (${vocabularyData.length} كلمة)!`, "success");
+        startRealtimeSubscription(true);
+        const r = await pullFromSupabase(false);
+        if (r && Number(r.updated_at || 0) > localLastSyncAt && r.updated_by !== DEVICE_ID) {
+          if (hasPendingCloudPush) {
+            mergeLocalAndRemote(r);
+            await pushToSupabase(true, true);
+          } else {
+            applyRemotePayload({ ...r, updated_by: "manual_pull" }, true);
+          }
+        } else {
+          await pushToSupabase(true, true);
+        }
+        showStatus(sbStatus, `✓ تم التحديث والمزامنة (${vocabularyData.length} كلمة)!`, "success");
       } catch (err) { showStatus(sbStatus, `تعذرت المزامنة: ${err.message}`, "error"); } finally { syncNowBtn.disabled = false; }
     });
     disconnectSbBtn.addEventListener("click", () => {
       if (sbClient && sbChannel) sbClient.removeChannel(sbChannel);
-      sbChannel = null; sbClient = null; sbConfig = null; hasPendingCloudPush = false;
-      localStorage.removeItem("de_supabase_config"); localStorage.removeItem("de_last_sync_at"); localLastSyncAt = 0;
+      sbChannel = null; sbChannelSubscribed = false; sbClient = null; sbConfig = null; setPendingCloudPush(false);
+      localStorage.removeItem("de_supabase_config"); localStorage.removeItem("de_last_sync_at"); localLastSyncAt = 0; knownRemoteUpdatedAt = 0;
       updateSyncButtonsUI(false); updateSyncPill("", "☁️ المزامنة: غير مفعّلة"); showStatus(sbStatus, "تم إيقاف المزامنة السحابية.", "info");
     });
-    document.addEventListener("visibilitychange", async () => {
-      if (document.visibilityState === "visible" && sbClient && sbConfig) {
-        try { if (hasPendingCloudPush) await pushToSupabase(false); else { const r = await pullFromSupabase(true); if (r && Number(r.updated_at) > localLastSyncAt) applyRemotePayload(r, true); } } catch (_) {}
+
+    async function resumeSyncOnFocus() {
+      if (!sbClient || !sbConfig || !navigator.onLine) return;
+      startRealtimeSubscription(false);
+      if (hasPendingCloudPush) await pushToSupabase(false);
+      else await syncPullIfNewer(true);
+    }
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") resumeSyncOnFocus(); });
+    window.addEventListener("focus", resumeSyncOnFocus);
+    window.addEventListener("online", resumeSyncOnFocus);
+    setInterval(() => {
+      if (document.visibilityState === "visible" && sbClient && sbConfig && navigator.onLine) {
+        if (hasPendingCloudPush) pushToSupabase(false);
+        else syncPullIfNewer(true);
       }
-    });
-    window.addEventListener("online", async () => {
-      if (sbClient && sbConfig) {
-        if (hasPendingCloudPush) await pushToSupabase(false); else { try { const r = await pullFromSupabase(true); if (r) applyRemotePayload(r, true); } catch (_) {} }
-        startRealtimeSubscription();
-      }
-    });
+    }, 10000);
 
     // 6. Confirm Modal
     const confirmModal = document.getElementById("confirmModal"), confirmTitle = document.getElementById("confirmTitle"), confirmMessage = document.getElementById("confirmMessage"), confirmOkBtn = document.getElementById("confirmOkBtn"), confirmAltBtn = document.getElementById("confirmAltBtn"), confirmCancelBtn = document.getElementById("confirmCancelBtn");
@@ -1952,8 +2171,7 @@ alter publication supabase_realtime add table public.vocab_sync;</div>
       if (idx === -1) return null;
       const nextFav = !vocabularyData[idx].favorite;
       vocabularyData[idx] = { ...vocabularyData[idx], favorite: nextFav };
-      saveVocabulary();
-      updateProgress();
+      saveVocabulary(); updateProgress();
       showTempGlobalNotice(nextFav ? `⭐ تمت إضافة "${getFullGerman(vocabularyData[idx])}" للمفضلة` : `تمت إزالة "${getFullGerman(vocabularyData[idx])}" من المفضلة`);
       return vocabularyData[idx];
     }
@@ -2135,9 +2353,8 @@ alter publication supabase_realtime add table public.vocab_sync;</div>
       if (action === "favorite") {
         const updated = toggleFavoriteById(targetId);
         if (!updated) return;
-        if (onlyFavorites && !updated.favorite) {
-          applyFilters(false);
-        } else {
+        if (onlyFavorites && !updated.favorite) applyFilters(false);
+        else {
           cardEl.classList.toggle("is-favorite", updated.favorite);
           actionBtn.classList.toggle("active", updated.favorite);
           actionBtn.title = updated.favorite ? "إزالة من المفضلة" : "إضافة للمفضلة";
@@ -2158,7 +2375,7 @@ alter publication supabase_realtime add table public.vocab_sync;</div>
           const exBox = cardEl.querySelector(".vocab-example"); if (exBox) exBox.innerHTML = renderVocabExampleHTML(res.item);
           if (filteredCards[currentIndex] && String(filteredCards[currentIndex].id) === targetId) renderFlashcard();
           showTempGlobalNotice(`✓ تم توليد مثال جديد لـ "${getFullGerman(res.item)}"`);
-        }).catch((err) => { actionBtn.disabled = false; actionBtn.textContent = origText; showTempGlobalNotice(`⚠️ تعذر التوليد: ${err.message}`); });
+        }).catch((err) => { actionBtn.disabled = false; actionBtn.textContent = origText; showTempGlobalNotice(`⚠️ تعذر التوليد: ${err.message}`, 6000); });
       } else if (action === "practice") {
         currentIndex = isNaN(itemIndex) ? 0 : itemIndex; flashcard.classList.remove("is-flipped"); switchTab("flashcards"); renderFlashcard();
       } else if (action === "edit") openEditModal(item);
@@ -2243,7 +2460,7 @@ alter publication supabase_realtime add table public.vocab_sync;</div>
       reader.readAsText(file);
     });
 
-    // 10. Edit Modal
+// 10. Edit Modal
     const editModal = document.getElementById("editModal"), editForm = document.getElementById("editForm"), closeEditModalBtn = document.getElementById("closeEditModalBtn"), cancelEditBtn = document.getElementById("cancelEditBtn"), openConjFromEditBtn = document.getElementById("openConjFromEditBtn");
     function openEditModal(item) {
       document.getElementById("editCardId").value = String(item.id); document.getElementById("editArticle").value = item.article || "";
@@ -2475,7 +2692,7 @@ alter publication supabase_realtime add table public.vocab_sync;</div>
         if (res) { filteredCards[currentIndex] = res.item; renderFlashcard(); listNeedsRender = true; showTempGlobalNotice(`✓ تم توليد مثال جديد لـ "${getFullGerman(res.item)}"`); }
         else aiExampleBtn.textContent = origText;
       } catch (err) {
-        aiExampleBtn.textContent = origText; showTempGlobalNotice(`⚠️ تعذر التوليد: ${err.message}`);
+        aiExampleBtn.textContent = origText; showTempGlobalNotice(`⚠️ تعذر التوليد: ${err.message}`, 6000);
       } finally { aiExampleBtn.disabled = false; }
     });
     nextBtn.addEventListener("click", () => { if (filteredCards.length === 0) return; flashcard.classList.remove("is-flipped"); setTimeout(() => { currentIndex = (currentIndex + 1) % filteredCards.length; renderFlashcard(); }, 150); });
