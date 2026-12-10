@@ -228,6 +228,22 @@
     .progress-bar-bg { width: 100%; height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
     .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--success), #34d399); width: 0%; border-radius: 99px; transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
 
+    .progress-actions-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+    }
+    .study-mode-hint { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .toggle-mastered-btn {
+      padding: 6px 13px; border-radius: 99px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 0.8rem; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      touch-action: manipulation; transition: all 0.2s ease;
+    }
+    .toggle-mastered-btn:hover { border-color: var(--primary); color: var(--primary-dark); }
+    .toggle-mastered-btn.active {
+      background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.45); color: var(--success);
+    }
+
     .flashcard-wrapper, #flashcardContainer { display: flex; flex-direction: column; align-items: center; width: 100%; }
     .scene { width: 100%; max-width: 560px; height: 360px; perspective: 1200px; margin-bottom: 18px; cursor: pointer; touch-action: pan-y; }
     .card { width: 100%; height: 100%; position: relative; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); transform-style: preserve-3d; }
@@ -576,6 +592,12 @@
       <div class="progress-bar-bg">
         <div class="progress-bar-fill" id="progressBar"></div>
       </div>
+      <div class="progress-actions-row">
+        <span id="studyModeHint" class="study-mode-hint">يتم عرض البطاقات غير المحفوظة فقط</span>
+        <button type="button" id="toggleMasteredBtn" class="toggle-mastered-btn">
+          <span id="toggleMasteredLabel">👁️ إظهار المحفوظة</span> (<span id="masteredHiddenCount">0</span>)
+        </button>
+      </div>
     </div>
 
     <section id="flashcardsSection" class="flashcard-wrapper">
@@ -623,7 +645,8 @@
         </div>
       </div>
       <div id="emptyFlashcards" class="empty-state hidden">
-        لا توجد بطاقات حالياً. يمكنك إضافة كلمات جديدة من تبويب "➕ إضافة / مزامنة".
+        <div id="emptyFlashcardsText">لا توجد بطاقات حالياً. يمكنك إضافة كلمات جديدة من تبويب "➕ إضافة / مزامنة".</div>
+        <button type="button" id="emptyShowMasteredBtn" class="btn btn-outline hidden" style="margin-top: 14px;">👁️ إظهار البطاقات المحفوظة</button>
       </div>
     </section>
 
@@ -1728,9 +1751,10 @@ end $$;</div>
     let vocabularyData = normalizeVocabularyList(savedListRaw !== null ? JSON.parse(savedListRaw) : [...defaultVocabulary]);
     let masteredIds = new Set((JSON.parse(localStorage.getItem("de_mastered") || "[]")).map(String));
     let undoStack = JSON.parse(localStorage.getItem("de_undo_stack") || "[]");
-    let filteredCards = [...vocabularyData], currentIndex = 0, pendingBulkItems = [];
+    let filteredListItems = [...vocabularyData], filteredCards = [...vocabularyData], currentIndex = 0, pendingBulkItems = [];
     let matchedInFormsIds = new Set();
     let onlyFavorites = false;
+    let showMasteredCards = false;
     let activeTab = "flashcards", listNeedsRender = true, listRenderedCount = 0;
     const LIST_BATCH_SIZE = 45;
     const undoBtn = document.getElementById("undoBtn"), globalNotice = document.getElementById("globalNotice");
@@ -2129,8 +2153,9 @@ end $$;</div>
     const favoritesFilterBtn = document.getElementById("favoritesFilterBtn"), favFilterIcon = document.getElementById("favFilterIcon"), favCountBadge = document.getElementById("favCountBadge"), favFrontBtn = document.getElementById("favFrontBtn");
     const tabFlashcards = document.getElementById("tabFlashcards"), tabList = document.getElementById("tabList"), tabAdd = document.getElementById("tabAdd");
     const totalCountBadge = document.getElementById("totalCountBadge"), progressWrapper = document.getElementById("progressWrapper");
+    const studyModeHint = document.getElementById("studyModeHint"), toggleMasteredBtn = document.getElementById("toggleMasteredBtn"), toggleMasteredLabel = document.getElementById("toggleMasteredLabel"), masteredHiddenCount = document.getElementById("masteredHiddenCount");
     const flashcardsSection = document.getElementById("flashcardsSection"), listSection = document.getElementById("listSection"), addSection = document.getElementById("addSection");
-    const flashcard = document.getElementById("flashcard"), cardScene = document.getElementById("cardScene"), flashcardContainer = document.getElementById("flashcardContainer"), emptyFlashcards = document.getElementById("emptyFlashcards");
+    const flashcard = document.getElementById("flashcard"), cardScene = document.getElementById("cardScene"), flashcardContainer = document.getElementById("flashcardContainer"), emptyFlashcards = document.getElementById("emptyFlashcards"), emptyFlashcardsText = document.getElementById("emptyFlashcardsText"), emptyShowMasteredBtn = document.getElementById("emptyShowMasteredBtn");
     const cardGerman = document.getElementById("cardGerman"), cardType = document.getElementById("cardType"), cardCategory = document.getElementById("cardCategory"), cardCategoryBack = document.getElementById("cardCategoryBack");
     const cardArabic = document.getElementById("cardArabic"), cardEnglish = document.getElementById("cardEnglish"), exampleBox = document.getElementById("exampleBox");
     const cardExampleDe = document.getElementById("cardExampleDe"), cardExampleAr = document.getElementById("cardExampleAr"), cardExampleCounter = document.getElementById("cardExampleCounter");
@@ -2166,6 +2191,19 @@ end $$;</div>
       progressBar.style.width = `${percent}%`;
     }
 
+    function updateToggleMasteredUI(masteredInScopeCount) {
+      masteredHiddenCount.textContent = masteredInScopeCount;
+      if (showMasteredCards) {
+        toggleMasteredBtn.classList.add("active");
+        toggleMasteredLabel.textContent = "🙈 إخفاء المحفوظة";
+        studyModeHint.textContent = "يتم عرض جميع البطاقات (بما فيها المحفوظة)";
+      } else {
+        toggleMasteredBtn.classList.remove("active");
+        toggleMasteredLabel.textContent = "👁️ إظهار المحفوظة";
+        studyModeHint.textContent = "يتم عرض البطاقات غير المحفوظة فقط";
+      }
+    }
+
     function toggleFavoriteById(targetId) {
       const idx = vocabularyData.findIndex(v => String(v.id) === String(targetId));
       if (idx === -1) return null;
@@ -2189,9 +2227,9 @@ end $$;</div>
       const query = normalizeSearchText(searchInput.value.trim()), category = categoryFilter.value;
       matchedInFormsIds = new Set();
       if (!query && category === "all" && !onlyFavorites) {
-        filteredCards = vocabularyData;
+        filteredListItems = vocabularyData;
       } else if (!query) {
-        filteredCards = vocabularyData.filter(item =>
+        filteredListItems = vocabularyData.filter(item =>
           matchesCategoryFilter(item, category) && (!onlyFavorites || item.favorite)
         );
       } else {
@@ -2207,8 +2245,15 @@ end $$;</div>
           }
         }
         matched.sort((a, b) => (a.rank - b.rank) || (a.idx - b.idx));
-        filteredCards = matched.map(m => m.item);
+        filteredListItems = matched.map(m => m.item);
       }
+
+      const masteredInScopeCount = filteredListItems.filter(item => masteredIds.has(String(item.id))).length;
+      filteredCards = showMasteredCards
+        ? [...filteredListItems]
+        : filteredListItems.filter(item => !masteredIds.has(String(item.id)));
+
+      updateToggleMasteredUI(masteredInScopeCount);
       if (currentIndex >= filteredCards.length) currentIndex = 0;
       flashcard.classList.remove("is-flipped"); renderFlashcard(); updateProgress();
       listNeedsRender = true; if (activeTab === "list") renderList(resetLimit);
@@ -2218,12 +2263,20 @@ end $$;</div>
       if (filteredCards.length === 0) {
         flashcardContainer.classList.add("hidden");
         emptyFlashcards.classList.remove("hidden");
-        emptyFlashcards.textContent = onlyFavorites
-          ? "لا توجد كلمات في المفضلة حالياً. اضغط على ☆ في أي كلمة لإضافتها."
-          : "لا توجد بطاقات حالياً. يمكنك إضافة كلمات جديدة من تبويب \"➕ إضافة / مزامنة\".";
+        const hiddenMasteredCount = filteredListItems.filter(item => masteredIds.has(String(item.id))).length;
+        if (!showMasteredCards && hiddenMasteredCount > 0) {
+          emptyFlashcardsText.textContent = `🎉 أحسنت! تم حفظ جميع البطاقات في هذا القسم (${hiddenMasteredCount} بطاقة محفوظة مخفية).`;
+          emptyShowMasteredBtn.classList.remove("hidden");
+        } else {
+          emptyShowMasteredBtn.classList.add("hidden");
+          emptyFlashcardsText.textContent = onlyFavorites
+            ? "لا توجد كلمات في المفضلة حالياً. اضغط على ☆ في أي كلمة لإضافتها."
+            : "لا توجد بطاقات حالياً. يمكنك إضافة كلمات جديدة من تبويب \"➕ إضافة / مزامنة\".";
+        }
         cardCounter.textContent = "البطاقة 0 / 0";
         return;
       }
+      emptyShowMasteredBtn.classList.add("hidden");
       flashcardContainer.classList.remove("hidden"); emptyFlashcards.classList.add("hidden");
       const item = filteredCards[currentIndex];
       cardGerman.innerHTML = formatGermanHTML(item); cardType.textContent = item.type || "";
@@ -2305,23 +2358,23 @@ end $$;</div>
     }
 
     function updateScrollSentinel() {
-      const remaining = filteredCards.length - listRenderedCount;
+      const remaining = filteredListItems.length - listRenderedCount;
       if (remaining > 0) { scrollSentinel.classList.remove("hidden"); scrollSentinel.textContent = `⏳ جاري عرض المزيد تلقائياً... (المتبقي ${remaining})`; }
       else scrollSentinel.classList.add("hidden");
     }
     function appendNextBatch() {
-      if (listRenderedCount >= filteredCards.length) return;
-      const nextEnd = Math.min(listRenderedCount + LIST_BATCH_SIZE, filteredCards.length), fragment = document.createDocumentFragment();
-      for (let i = listRenderedCount; i < nextEnd; i++) fragment.appendChild(createCardElement(filteredCards[i], i));
+      if (listRenderedCount >= filteredListItems.length) return;
+      const nextEnd = Math.min(listRenderedCount + LIST_BATCH_SIZE, filteredListItems.length), fragment = document.createDocumentFragment();
+      for (let i = listRenderedCount; i < nextEnd; i++) fragment.appendChild(createCardElement(filteredListItems[i], i));
       vocabGrid.appendChild(fragment); listRenderedCount = nextEnd; updateScrollSentinel();
     }
     function checkIfSentinelVisible() {
-      if (activeTab !== "list" || listRenderedCount >= filteredCards.length) return;
+      if (activeTab !== "list" || listRenderedCount >= filteredListItems.length) return;
       if (scrollSentinel.getBoundingClientRect().top <= window.innerHeight + 400) { appendNextBatch(); requestAnimationFrame(checkIfSentinelVisible); }
     }
     function renderList(resetLimit = true) {
-      listNeedsRender = false; listSummaryText.textContent = `المفردات المعروضة: ${filteredCards.length}`; deleteAllBtn.disabled = vocabularyData.length === 0;
-      if (filteredCards.length === 0) {
+      listNeedsRender = false; listSummaryText.textContent = `المفردات المعروضة: ${filteredListItems.length}`; deleteAllBtn.disabled = vocabularyData.length === 0;
+      if (filteredListItems.length === 0) {
         vocabGrid.innerHTML = ""; listRenderedCount = 0; scrollSentinel.classList.add("hidden");
         emptyList.classList.remove("hidden");
         emptyList.textContent = onlyFavorites
@@ -2330,24 +2383,24 @@ end $$;</div>
         return;
       }
       emptyList.classList.add("hidden");
-      const targetCount = resetLimit ? Math.min(LIST_BATCH_SIZE, filteredCards.length) : Math.min(Math.max(listRenderedCount, LIST_BATCH_SIZE), filteredCards.length);
+      const targetCount = resetLimit ? Math.min(LIST_BATCH_SIZE, filteredListItems.length) : Math.min(Math.max(listRenderedCount, LIST_BATCH_SIZE), filteredListItems.length);
       vocabGrid.innerHTML = ""; listRenderedCount = 0; const fragment = document.createDocumentFragment();
-      for (let i = 0; i < targetCount; i++) fragment.appendChild(createCardElement(filteredCards[i], i));
+      for (let i = 0; i < targetCount; i++) fragment.appendChild(createCardElement(filteredListItems[i], i));
       vocabGrid.appendChild(fragment); listRenderedCount = targetCount; updateScrollSentinel(); requestAnimationFrame(checkIfSentinelVisible);
     }
     if ("IntersectionObserver" in window) {
-      new IntersectionObserver((entries) => { if (entries[0].isIntersecting && activeTab === "list" && listRenderedCount < filteredCards.length) appendNextBatch(); }, { rootMargin: "400px 0px" }).observe(scrollSentinel);
+      new IntersectionObserver((entries) => { if (entries[0].isIntersecting && activeTab === "list" && listRenderedCount < filteredListItems.length) appendNextBatch(); }, { rootMargin: "400px 0px" }).observe(scrollSentinel);
     }
     let scrollTicking = false;
     window.addEventListener("scroll", () => {
-      if (activeTab !== "list" || listRenderedCount >= filteredCards.length || scrollTicking) return;
+      if (activeTab !== "list" || listRenderedCount >= filteredListItems.length || scrollTicking) return;
       scrollTicking = true; requestAnimationFrame(() => { checkIfSentinelVisible(); scrollTicking = false; });
     }, { passive: true });
 
     vocabGrid.addEventListener("click", (e) => {
       const actionBtn = e.target.closest("[data-action]"); if (!actionBtn) return;
       const cardEl = actionBtn.closest(".vocab-item"); if (!cardEl) return;
-      const action = actionBtn.dataset.action, targetId = cardEl.dataset.id, itemIndex = Number(cardEl.dataset.index);
+      const action = actionBtn.dataset.action, targetId = cardEl.dataset.id;
       const item = vocabularyData.find(v => String(v.id) === targetId); if (!item) return;
 
       if (action === "favorite") {
@@ -2355,11 +2408,17 @@ end $$;</div>
         if (!updated) return;
         if (onlyFavorites && !updated.favorite) applyFilters(false);
         else {
+          const listIdx = filteredListItems.findIndex(v => String(v.id) === targetId);
+          if (listIdx !== -1) filteredListItems[listIdx] = updated;
           cardEl.classList.toggle("is-favorite", updated.favorite);
           actionBtn.classList.toggle("active", updated.favorite);
           actionBtn.title = updated.favorite ? "إزالة من المفضلة" : "إضافة للمفضلة";
           actionBtn.innerHTML = updated.favorite ? SVG_STAR_FILLED : SVG_STAR_OUTLINE;
-          if (filteredCards[currentIndex] && String(filteredCards[currentIndex].id) === targetId) renderFlashcard();
+          const fcIdx = filteredCards.findIndex(v => String(v.id) === targetId);
+          if (fcIdx !== -1) {
+            filteredCards[fcIdx] = updated;
+            if (fcIdx === currentIndex) renderFlashcard();
+          }
         }
       }
       else if (action === "conjugate") openConjugationModal(item);
@@ -2372,12 +2431,27 @@ end $$;</div>
         const origText = actionBtn.textContent; actionBtn.disabled = true; actionBtn.textContent = "⏳ جاري التوليد...";
         generateAndSaveExample(item).then((res) => {
           if (!res) { actionBtn.disabled = false; actionBtn.textContent = origText; return; }
+          const listIdx = filteredListItems.findIndex(v => String(v.id) === targetId);
+          if (listIdx !== -1) filteredListItems[listIdx] = res.item;
           const exBox = cardEl.querySelector(".vocab-example"); if (exBox) exBox.innerHTML = renderVocabExampleHTML(res.item);
-          if (filteredCards[currentIndex] && String(filteredCards[currentIndex].id) === targetId) renderFlashcard();
+          const fcIdx = filteredCards.findIndex(v => String(v.id) === targetId);
+          if (fcIdx !== -1) {
+            filteredCards[fcIdx] = res.item;
+            if (fcIdx === currentIndex) renderFlashcard();
+          }
           showTempGlobalNotice(`✓ تم توليد مثال جديد لـ "${getFullGerman(res.item)}"`);
         }).catch((err) => { actionBtn.disabled = false; actionBtn.textContent = origText; showTempGlobalNotice(`⚠️ تعذر التوليد: ${err.message}`, 6000); });
       } else if (action === "practice") {
-        currentIndex = isNaN(itemIndex) ? 0 : itemIndex; flashcard.classList.remove("is-flipped"); switchTab("flashcards"); renderFlashcard();
+        if (!showMasteredCards && masteredIds.has(targetId)) {
+          showMasteredCards = true;
+          applyFilters(false);
+          showTempGlobalNotice("👁️ تم إظهار البطاقات المحفوظة للتدرب على هذه البطاقة");
+        }
+        const fcIdx = filteredCards.findIndex(v => String(v.id) === targetId);
+        currentIndex = fcIdx >= 0 ? fcIdx : 0;
+        flashcard.classList.remove("is-flipped");
+        switchTab("flashcards");
+        renderFlashcard();
       } else if (action === "edit") openEditModal(item);
       else if (action === "delete") {
         const label = getFullGerman(item);
@@ -2460,7 +2534,7 @@ end $$;</div>
       reader.readAsText(file);
     });
 
-// 10. Edit Modal
+    // 10. Edit Modal
     const editModal = document.getElementById("editModal"), editForm = document.getElementById("editForm"), closeEditModalBtn = document.getElementById("closeEditModalBtn"), cancelEditBtn = document.getElementById("cancelEditBtn"), openConjFromEditBtn = document.getElementById("openConjFromEditBtn");
     function openEditModal(item) {
       document.getElementById("editCardId").value = String(item.id); document.getElementById("editArticle").value = item.article || "";
@@ -2657,7 +2731,7 @@ end $$;</div>
     cardGerman.addEventListener("click", (e) => { e.stopPropagation(); if (filteredCards.length > 0) openConjugationModal(filteredCards[currentIndex]); });
     conjFrontBtn.addEventListener("click", (e) => { e.stopPropagation(); if (filteredCards.length > 0) openConjugationModal(filteredCards[currentIndex]); });
     speakFrontBtn.addEventListener("click", (e) => { e.stopPropagation(); if (filteredCards.length > 0) speakGerman(getFullGerman(filteredCards[currentIndex])); });
-    favFrontBtn.addEventListener("click", (e) => {
+   favFrontBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       if (filteredCards.length === 0) return;
       const targetId = String(filteredCards[currentIndex].id);
@@ -2667,6 +2741,8 @@ end $$;</div>
         applyFilters(false);
       } else {
         filteredCards[currentIndex] = updated;
+        const listIdx = filteredListItems.findIndex(v => String(v.id) === targetId);
+        if (listIdx !== -1) filteredListItems[listIdx] = updated;
         renderFlashcard();
         listNeedsRender = true;
       }
@@ -2689,8 +2765,13 @@ end $$;</div>
       aiExampleBtn.disabled = true; aiExampleBtn.textContent = "⏳ جاري التوليد...";
       try {
         const res = await generateAndSaveExample(item);
-        if (res) { filteredCards[currentIndex] = res.item; renderFlashcard(); listNeedsRender = true; showTempGlobalNotice(`✓ تم توليد مثال جديد لـ "${getFullGerman(res.item)}"`); }
-        else aiExampleBtn.textContent = origText;
+        if (res) {
+          filteredCards[currentIndex] = res.item;
+          const listIdx = filteredListItems.findIndex(v => String(v.id) === String(item.id));
+          if (listIdx !== -1) filteredListItems[listIdx] = res.item;
+          renderFlashcard(); listNeedsRender = true;
+          showTempGlobalNotice(`✓ تم توليد مثال جديد لـ "${getFullGerman(res.item)}"`);
+        } else aiExampleBtn.textContent = origText;
       } catch (err) {
         aiExampleBtn.textContent = origText; showTempGlobalNotice(`⚠️ تعذر التوليد: ${err.message}`, 6000);
       } finally { aiExampleBtn.disabled = false; }
@@ -2703,11 +2784,31 @@ end $$;</div>
       for (let i = copy.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [copy[i], copy[j]] = [copy[j], copy[i]]; }
       filteredCards = copy; currentIndex = 0; flashcard.classList.remove("is-flipped"); renderFlashcard();
     });
+
+    function toggleShowMasteredCards() {
+      showMasteredCards = !showMasteredCards;
+      flashcard.classList.remove("is-flipped");
+      applyFilters(false);
+    }
+    toggleMasteredBtn.addEventListener("click", toggleShowMasteredCards);
+    emptyShowMasteredBtn.addEventListener("click", toggleShowMasteredCards);
+
     masterBtn.addEventListener("click", () => {
       if (filteredCards.length === 0) return;
-      const itemId = String(filteredCards[currentIndex].id);
-      if (masteredIds.has(itemId)) masteredIds.delete(itemId); else masteredIds.add(itemId);
-      saveMastered(); updateProgress(); renderFlashcard();
+      const item = filteredCards[currentIndex];
+      const itemId = String(item.id);
+      const willMaster = !masteredIds.has(itemId);
+      if (willMaster) masteredIds.add(itemId); else masteredIds.delete(itemId);
+      saveMastered();
+      if (willMaster && !showMasteredCards) {
+        flashcard.classList.remove("is-flipped");
+        applyFilters(false);
+        showTempGlobalNotice(`✓ تم حفظ "${getFullGerman(item)}" وإخفاؤها من البطاقات`);
+      } else {
+        updateProgress();
+        renderFlashcard();
+        updateToggleMasteredUI(filteredListItems.filter(v => masteredIds.has(String(v.id))).length);
+      }
     });
 
     let searchTimer = null;
